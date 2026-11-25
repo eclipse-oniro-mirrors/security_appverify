@@ -52,6 +52,7 @@ public:
     DLL_EXPORT static bool ParsePkcs7Package(const unsigned char packageData[],
         uint32_t packageLen, Pkcs7Context& pkcs7Context);
     DLL_EXPORT static int32_t GetCertChains(PKCS7* p7, Pkcs7Context& pkcs7Context);
+    DLL_EXPORT static bool GetSignTimeFromPkcs7(PKCS7* p7, int64_t& signTime);
     DLL_EXPORT static bool VerifyPkcs7(Pkcs7Context& pkcs7Context);
     DLL_EXPORT static bool GetPublickeys(const CertChain& signCertChain, std::vector<std::string>& SignatureVec);
     DLL_EXPORT static bool GetSignatures(const CertChain& signCertChain, std::vector<std::string>& SignatureVec);

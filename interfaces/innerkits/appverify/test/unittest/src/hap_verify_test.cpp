@@ -488,4 +488,59 @@ HWTEST_F(HapVerifyTest, ParseProvisionJson002, TestSize.Level1)
     EXPECT_EQ(ParseProvisionJson(TEST_EMPTY_CERT_PROVISION_JSON, provisionInfo), PROFILE_PARSE_FAIL);
     EXPECT_TRUE(provisionInfo.appId.empty());
 }
+
+/**
+ * @tc.name: HapVerifyTest.GetHapSignTime001
+ * @tc.desc: GetHapSignTime returns FILE_PATH_INVALID for an invalid path.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HapVerifyTest, GetHapSignTime001, TestSize.Level1)
+{
+    int64_t signTime = 0;
+    int32_t ret = GetHapSignTime("./not_exist_path.hap", signTime);
+    EXPECT_EQ(ret, FILE_PATH_INVALID);
+    EXPECT_EQ(signTime, 0);
+}
+
+/**
+ * @tc.name: HapVerifyTest.GetHapSignTime002
+ * @tc.desc: GetHapSignTime returns SIGNATURE_NOT_FOUND for an unsigned hap.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HapVerifyTest, GetHapSignTime002, TestSize.Level1)
+{
+    std::string filePath = "./unsigned_sign_time.hap";
+    std::ofstream hapFile;
+    hapFile.open(filePath.c_str(), std::ios::binary | std::ios::out | std::ios::trunc);
+    ASSERT_TRUE(hapFile.is_open());
+    hapFile.seekp(0, std::ios_base::beg);
+    hapFile.write(miniHapFile, TEST_MINI_HAP_FILE_LENGTH);
+    hapFile.close();
+    int64_t signTime = 0;
+    int32_t ret = GetHapSignTime(filePath, signTime);
+    EXPECT_EQ(ret, SIGNATURE_NOT_FOUND);
+    EXPECT_EQ(signTime, 0);
+}
+
+/**
+ * @tc.name: HapVerifyTest.GetHapSignTime003
+ * @tc.desc: GetHapSignTime returns VERIFY_SUCCESS and a positive sign time for a signed hap.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HapVerifyTest, GetHapSignTime003, TestSize.Level1)
+{
+    HapByteBuffer hapEccSign;
+    ASSERT_TRUE(Base64StringDecode(HAP_FILE_ECC_SIGN_BASE64, hapEccSign));
+    std::string filePath = "./signed_sign_time.hap";
+    std::ofstream hapFile;
+    hapFile.open(filePath.c_str(), std::ios::binary | std::ios::out | std::ios::trunc);
+    ASSERT_TRUE(hapFile.is_open());
+    hapFile.seekp(0, std::ios_base::beg);
+    hapFile.write(hapEccSign.GetBufferPtr(), hapEccSign.GetCapacity());
+    hapFile.close();
+    int64_t signTime = 0;
+    int32_t ret = GetHapSignTime(filePath, signTime);
+    EXPECT_EQ(ret, VERIFY_SUCCESS);
+    EXPECT_GT(signTime, 0);
+}
 }

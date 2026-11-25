@@ -311,6 +311,12 @@ int32_t ParseHapProfile(const std::string& filePath, HapVerifyResult& hapVerifyV
     return hapVerifyV2.ParseHapProfile(filePath, hapVerifyV1Result, readFile);
 }
 
+int32_t GetHapSignTime(const std::string& filePath, int64_t& signTime)
+{
+    HapVerifyV2 hapVerifyV2;
+    return hapVerifyV2.GetHapSignTime(filePath, signTime);
+}
+
 int32_t ParseHapSignatureInfo(const std::string& filePath, SignatureInfo &hapSignInfo)
 {
     HapVerifyV2 hapVerifyV2;

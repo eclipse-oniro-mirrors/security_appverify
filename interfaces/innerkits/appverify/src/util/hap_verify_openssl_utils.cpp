@@ -17,6 +17,7 @@
 
 #include <climits>
 #include <cstring>
+#include <ctime>
 
 #include "common/hap_verify_log.h"
 #include "openssl/asn1.h"
@@ -334,6 +335,48 @@ int32_t HapVerifyOpensslUtils::GetCertChains(PKCS7* p7, Pkcs7Context& pkcs7Conte
         }
     }
     return VERIFY_SUCCESS;
+}
+
+bool HapVerifyOpensslUtils::GetSignTimeFromPkcs7(PKCS7* p7, int64_t& signTime)
+{
+    if (!CheckPkcs7SignedDataIsValid(p7)) {
+        HAPVERIFY_LOG_ERROR("p7 is invalid signed_data");
+        return false;
+    }
+    Pkcs7SignerInfoStack* signerInfoStack = PKCS7_get_signer_info(p7);
+    if (signerInfoStack == nullptr) {
+        HAPVERIFY_LOG_ERROR("get signerInfoStack error");
+        GetOpensslErrorMessage();
+        return false;
+    }
+    int32_t signCount = sk_PKCS7_SIGNER_INFO_num(signerInfoStack);
+    if (signCount <= 0) {
+        HAPVERIFY_LOG_ERROR("can not find signinfo");
+        return false;
+    }
+    PKCS7_SIGNER_INFO* signInfo = sk_PKCS7_SIGNER_INFO_value(signerInfoStack, 0);
+    if (signInfo == nullptr) {
+        HAPVERIFY_LOG_ERROR("first signInfo is nullptr");
+        return false;
+    }
+    ASN1_TYPE* signTimeAttr = PKCS7_get_signed_attribute(signInfo, NID_pkcs9_signingTime);
+    if (signTimeAttr == nullptr || signTimeAttr->value.asn1_string == nullptr) {
+        HAPVERIFY_LOG_ERROR("signingTime attribute is invalid");
+        return false;
+    }
+    struct tm tmTime = {};
+    if (ASN1_TIME_to_tm(signTimeAttr->value.asn1_string, &tmTime) != 1) {
+        HAPVERIFY_LOG_ERROR("ASN1_TIME_to_tm failed");
+        return false;
+    }
+    time_t timestamp = timegm(&tmTime);
+    if (timestamp < 0) {
+        HAPVERIFY_LOG_ERROR("timegm convert sign time failed");
+        return false;
+    }
+    signTime = static_cast<int64_t>(timestamp);
+    HAPVERIFY_LOG_INFO("get hap sign time success, signTime: %{public}lld", static_cast<long long>(signTime));
+    return true;
 }
 
 int32_t HapVerifyOpensslUtils::VerifyCertChain(CertChain& certsChain, PKCS7* p7,
