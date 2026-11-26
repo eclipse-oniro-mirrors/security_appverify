@@ -372,15 +372,6 @@ AppDistType ParseAppDistType(const std::string& distributionTypeString)
     return static_cast<AppDistType>(iter->second);
 }
 
-int32_t VerifyProfile(const std::string& filePath, ProvisionInfo& provisionInfo)
-{
-    if (!HapVerifyInit()) {
-        return VERIFY_SOURCE_INIT_FAIL;
-    }
-    HapVerifyV2 hapVerifyV2;
-    return hapVerifyV2.VerifyProfile(filePath, provisionInfo);
-}
-
 int32_t VerifyProfileByP7bBlock(const uint32_t p7bBlockLength,
     const unsigned char *p7bBlock, bool needParseProvision, ProvisionInfo &provisionInfo)
 {
