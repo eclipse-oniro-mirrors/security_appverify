@@ -38,7 +38,6 @@ public:
     int32_t Verify(const int32_t fileFd, HapVerifyResult& hapVerifyV1Result);
     int32_t ParseHapProfile(const std::string& filePath, HapVerifyResult& hapVerifyV1Result, bool readFile = false);
     int32_t ParseHapSignatureInfo(const std::string& filePath, SignatureInfo &hapSignInfo);
-    int32_t VerifyProfile(const std::string& filePath, ProvisionInfo& provisionInfo);
     int32_t VerifyProfileByP7bBlock(const uint32_t p7bBlockLength,
         const unsigned char *p7bBlock, bool needParseProvision, ProvisionInfo &provisionInfo);
     int32_t VerifyOrParseHapPermission(const VerifyParams& params, BootstrapInfo& bootstrapInfo,
@@ -52,12 +51,14 @@ private:
     int32_t Verify(RandomAccessFile& hapFile, const std::string& localCertDir,
         HapVerifyResult& hapVerifyV1Result, HapByteBuffer* chunkDigestOut = nullptr,
         bool verifyEnterpriseResign = true);
+    bool VerifyAppPkc7AndParseProfile(Pkcs7Context& pkcs7Context, HapByteBuffer& hapProfileBlock,
+        HapVerifyResult& hapVerifyV1Result);
     int32_t VerifyAppSourceAndParseProfile(Pkcs7Context& pkcs7Context, const HapByteBuffer& hapProfileBlock,
         HapVerifyResult& hapVerifyV1Result, bool& profileNeadWriteCrl);
     int32_t VerifyAppPkcs7(Pkcs7Context& pkcs7Context, const HapByteBuffer& hapSignatureBlock);
+    bool VerifyAppSource(Pkcs7Context& pkcs7Context, Pkcs7Context& profileContext);
     DLL_EXPORT bool GetDigestAndAlgorithm(Pkcs7Context& digest);
     DLL_EXPORT bool CheckFilePath(const std::string& filePath, std::string& standardFilePath);
-    bool CheckP7bPath(const std::string& filePath, std::string& standardFilePath);
     void WriteCrlIfNeed(const Pkcs7Context& pkcs7Context, const bool& profileNeedWriteCrl);
     DLL_EXPORT AppProvisionVerifyResult ParseAndVerifyProfileIfNeed(const std::string& profile,
         ProvisionInfo& provisionInfo, bool isCallParseAndVerify);
@@ -68,7 +69,6 @@ private:
     bool VerifyProfileSignature(const Pkcs7Context& pkcs7Context, Pkcs7Context& profileContext);
     void SetProfileBlockData(const Pkcs7Context& pkcs7Context, const HapByteBuffer& hapProfileBlock,
         ProvisionInfo& provisionInfo);
-    bool ParseProfileFromP7b(const std::string& p7bFilePath, Pkcs7Context& pkcs7Context);
     int32_t VerifyEnterpriseResignBlocks(RandomAccessFile& hapFile, SignatureInfo& hapSignInfo,
         const AppDistType appDistType, const std::string& localCertDir, bool& isEnterpriseResigned);
     bool HasOptionalBlock(const std::vector<OptionalBlock>& optionBlocks, int32_t type) const;
@@ -82,7 +82,6 @@ private:
     static const std::string HAP_APP_PATTERN;
     static const std::string HQF_APP_PATTERN;
     static const std::string HSP_APP_PATTERN;
-    static const std::string P7B_PATTERN;
     static const std::string APP_PATTERN;
 };
 } // namespace Verify
