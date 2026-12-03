@@ -15,6 +15,7 @@
 #ifndef HAP_VERIFY_H
 #define HAP_VERIFY_H
 
+#include <cstdint>
 #include <string>
 
 #include "common/export_define.h"
@@ -57,6 +58,7 @@ DLL_EXPORT int32_t VerifyOrParseHapPermission(const VerifyParams& params, Bootst
     ProvisionInfo& provisionInfo, bool& isChanged);
 DLL_EXPORT int32_t ParseHapProfile(const std::string& filePath, HapVerifyResult& hapVerifyV1Result,
     bool readFile = false);
+DLL_EXPORT int32_t GetHapSignTime(const std::string& filePath, int64_t& signTime);
 DLL_EXPORT int32_t ParseHapSignatureInfo(const std::string& filePath, SignatureInfo &hapSignInfo);
 extern "C" DLL_EXPORT int32_t ParseBundleNameAndAppIdentifier(const int32_t fileFd, std::string &bundleName,
     std::string &appIdentifier);

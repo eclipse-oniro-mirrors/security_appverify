@@ -577,4 +577,16 @@ HWTEST_F(HapVerifyOpensslUtilsTest, GetPkcs7ContentByAsn1_0700, TestSize.Level1)
     std::string oversize = std::string("\x30\x05\x00", 3);
     EXPECT_FALSE(HapVerifyOpensslUtils::GetPkcs7ContentByAsn1(BuildPkcs7Buffer(oversize), content));
 }
+
+/**
+ * @tc.name: HapVerifyOpensslUtilsTest.GetSignTimeFromPkcs7_0100
+ * @tc.desc: GetSignTimeFromPkcs7 returns false for a null or invalid PKCS7.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HapVerifyOpensslUtilsTest, GetSignTimeFromPkcs7_0100, TestSize.Level1)
+{
+    int64_t signTime = -1;
+    EXPECT_FALSE(HapVerifyOpensslUtils::GetSignTimeFromPkcs7(nullptr, signTime));
+    EXPECT_EQ(signTime, -1);
+}
 }

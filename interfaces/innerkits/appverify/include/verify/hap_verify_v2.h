@@ -37,6 +37,7 @@ public:
         bool readFile = false, const std::string& localCertDir = "");
     int32_t Verify(const int32_t fileFd, HapVerifyResult& hapVerifyV1Result);
     int32_t ParseHapProfile(const std::string& filePath, HapVerifyResult& hapVerifyV1Result, bool readFile = false);
+    int32_t GetHapSignTime(const std::string& filePath, int64_t& signTime);
     int32_t ParseHapSignatureInfo(const std::string& filePath, SignatureInfo &hapSignInfo);
     int32_t VerifyProfileByP7bBlock(const uint32_t p7bBlockLength,
         const unsigned char *p7bBlock, bool needParseProvision, ProvisionInfo &provisionInfo);
