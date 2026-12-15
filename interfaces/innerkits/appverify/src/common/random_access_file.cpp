@@ -46,6 +46,9 @@ RandomAccessFile::RandomAccessFile()
 RandomAccessFile::~RandomAccessFile()
 {
     if (fd != FILE_OPEN_FAIL_ERROR_NUM) {
+#ifdef X86_EMULATOR_MODE
+        (void)posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
+#endif
         fdsan_close_with_tag(fd, HAPVERIFY_FDSAN_TAG);
     }
 }
